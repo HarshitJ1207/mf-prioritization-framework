@@ -25,7 +25,6 @@
   ],
   "devDependencies": {
     "concurrently": "^8.2.2",
-    "mini-css-extract-plugin": "^2.9.4",
     "webpack-bundle-analyzer": "^4.10.2"
   },
   "dependencies": {
