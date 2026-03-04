@@ -29,6 +29,7 @@
         "webpack-bundle-analyzer": "^4.10.2"
     },
     "dependencies": {
+        "dompurify": "^2.2.7",
         "http-server": "^14.1.1"
     }
 }

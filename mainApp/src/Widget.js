@@ -22,6 +22,45 @@ export default function Widget() {
     const sortedBySize = _.orderBy(modules, ['size'], ['desc']);
     const moduleNames = _.map(modules, 'name');
 
+    // --- CSP / CSSOM demo helpers ---
+    const appendInlineStyledDiv = () => {
+        // This simulates third-party HTML with inline styles coming in as a string
+        const target = document.getElementById('csp-demo-container');
+        if (!target) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = `
+      <div
+        style="background-color: #d32f2f; color: white; padding: 8px 12px; margin-top: 8px; border-radius: 4px;"
+      >
+        Inline-styled div appended via innerHTML (likely CSP violation)
+      </div>
+    `;
+
+        const child = wrapper.firstElementChild;
+        if (child) {
+            target.appendChild(child);
+        }
+    };
+
+    const appendCssomStyledDiv = () => {
+        // This uses the CSSOM API (element.style.*), which current browsers allow under CSP
+        const target = document.getElementById('csp-demo-container');
+        if (!target) return;
+
+        const div = document.createElement('div');
+        div.textContent = 'CSSOM-styled div appended via element.style (no CSP error)';
+
+        // Styles applied programmatically via CSSOM
+        div.style.backgroundColor = '#388e3c';
+        div.style.color = 'white';
+        div.style.padding = '8px 12px';
+        div.style.marginTop = '8px';
+        div.style.borderRadius = '4px';
+
+        target.appendChild(div);
+    };
+
     useEffect(() => {
         // Example chart.js usage - bar chart showing module sizes
         if (chartRef.current) {
@@ -130,6 +169,24 @@ export default function Widget() {
                 <div className="chart-container">
                     <canvas ref={chartRef}></canvas>
                 </div>
+            </div>
+
+            {/* CSP / CSSOM demo */}
+            <div className="csp-demo-section">
+                <h3>CSP vs Inline Styles Demo</h3>
+                <p>
+                    Use the buttons below to compare how Content Security Policy reacts to inline styles inserted via
+                    HTML vs styles applied through the CSSOM API.
+                </p>
+                <div className="csp-demo-buttons">
+                    <button type="button" onClick={appendInlineStyledDiv}>
+                        Append inline-styled div (string + innerHTML)
+                    </button>
+                    <button type="button" onClick={appendCssomStyledDiv}>
+                        Append CSSOM-styled div (element.style)
+                    </button>
+                </div>
+                <div id="csp-demo-container" className="csp-demo-container" data-e2e="MAIN_APP__CSP_DEMO_CONTAINER" />
             </div>
 
             <div className="info-section">
