@@ -14,63 +14,62 @@ import { loadRemoteEntryWithRetry, loadFederatedModule } from '../utils/remoteLo
  * @returns {Object} - { Component, loading, error, retry }
  */
 export const useDynamicRemote = ({
-  url,
-  scope,
-  module,
-  bustCache = true,
-  maxRetries = 3,
-  retryDelay = 1000,
-  enabled = true,
+    url,
+    scope,
+    module,
+    bustCache = true,
+    maxRetries = 3,
+    retryDelay = 1000,
+    enabled = true,
 }) => {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [Component, setComponent] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [Component, setComponent] = useState(null);
 
-  const loadModule = async () => {
-    if (!enabled) {
-      setLoading(false);
-      return;
-    }
+    const loadModule = async () => {
+        if (!enabled) {
+            setLoading(false);
+            return;
+        }
 
-    setLoading(true);
-    setError(null);
+        setLoading(true);
+        setError(null);
 
-    try {
-      // First, load the remote entry script
-      await loadRemoteEntryWithRetry({
-        url,
-        scope,
-        bustCache,
-        maxRetries,
-        retryDelay,
-      });
+        try {
+            // First, load the remote entry script
+            await loadRemoteEntryWithRetry({
+                url,
+                scope,
+                bustCache,
+                maxRetries,
+                retryDelay,
+            });
 
-      // Then, load the specific module
-      const loadedModule = await loadFederatedModule(scope, module);
-      
-      // Set the component (default export)
-      setComponent(() => loadedModule.default || loadedModule);
-      setLoading(false);
-    } catch (err) {
-      console.error(`[useDynamicRemote] Failed to load ${scope}/${module}:`, err);
-      setError(err);
-      setLoading(false);
-    }
-  };
+            // Then, load the specific module
+            const loadedModule = await loadFederatedModule(scope, module);
 
-  useEffect(() => {
-    loadModule();
-  }, [url, scope, module, enabled]);
+            // Set the component (default export)
+            setComponent(() => loadedModule.default || loadedModule);
+            setLoading(false);
+        } catch (err) {
+            console.error(`[useDynamicRemote] Failed to load ${scope}/${module}:`, err);
+            setError(err);
+            setLoading(false);
+        }
+    };
 
-  const retry = () => {
-    loadModule();
-  };
+    useEffect(() => {
+        loadModule();
+    }, [url, scope, module, enabled]);
 
-  return {
-    Component,
-    loading,
-    error,
-    retry,
-  };
+    const retry = () => {
+        loadModule();
+    };
+
+    return {
+        Component,
+        loading,
+        error,
+        retry,
+    };
 };
-
